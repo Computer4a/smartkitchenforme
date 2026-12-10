@@ -139,18 +139,30 @@
             const stars = '⭐'.repeat(Math.round(rating)) + '☆'.repeat(5 - Math.round(rating));
             
             return `
-                <div class="recipe-card bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow cursor-pointer opacity-0" 
+                <div class="recipe-card bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow cursor-pointer opacity-0"
                      onclick="showRecipe(${index})"
                      style="animation-delay: ${index * 0.1}s">
-                    <div class="bg-gradient-to-br from-orange-100 to-amber-100 p-6">
-                        <div class="flex items-start justify-between mb-3">
-                            <span class="text-4xl">${recipe.icon || '🍳'}</span>
-                            <span class="px-3 py-1 bg-white/80 rounded-full text-sm font-medium">
+                    ${recipe.cookedPhotoUrl ? `
+                        <div class="relative">
+                            <img src="${recipe.cookedPhotoUrl}" alt="${recipe.title}" class="w-full h-44 object-cover" onerror="this.style.display='none'">
+                            <span class="absolute top-3 right-3 px-3 py-1 bg-white/80 rounded-full text-sm font-medium">
                                 ${mealIcon} ${recipe.mealType || 'Any'}
                             </span>
                         </div>
-                        <h3 class="text-xl font-bold text-slate-800 line-clamp-2">${recipe.title}</h3>
-                    </div>
+                        <div class="p-4 pb-0">
+                            <h3 class="text-xl font-bold text-slate-800 line-clamp-2">${recipe.title}</h3>
+                        </div>
+                    ` : `
+                        <div class="bg-gradient-to-br from-orange-100 to-amber-100 p-6">
+                            <div class="flex items-start justify-between mb-3">
+                                <span class="text-4xl">${recipe.icon || '🍳'}</span>
+                                <span class="px-3 py-1 bg-white/80 rounded-full text-sm font-medium">
+                                    ${mealIcon} ${recipe.mealType || 'Any'}
+                                </span>
+                            </div>
+                            <h3 class="text-xl font-bold text-slate-800 line-clamp-2">${recipe.title}</h3>
+                        </div>
+                    `}
                     <div class="p-4">
                         <div class="flex items-center gap-4 text-sm text-slate-500 mb-3">
                             <span>⏱️ ${recipe.time || '30 min'}</span>
@@ -183,7 +195,11 @@
             document.getElementById('modalContent').innerHTML = `
                 <div class="max-w-2xl mx-auto">
                     <div class="text-center mb-6">
-                        <span class="text-6xl">${recipe.icon || '🍳'}</span>
+                        ${recipe.cookedPhotoUrl ? `
+                            <img src="${recipe.cookedPhotoUrl}" alt="${recipe.title}" class="w-full h-64 object-cover rounded-2xl mb-4" onerror="this.style.display='none'">
+                        ` : `
+                            <span class="text-6xl">${recipe.icon || '🍳'}</span>
+                        `}
                         <h2 class="text-3xl font-bold text-slate-800 mt-4">${recipe.title}</h2>
                         <div class="flex items-center justify-center gap-4 mt-3 text-slate-500">
                             <span>⏱️ ${recipe.time || '30 min'}</span>
