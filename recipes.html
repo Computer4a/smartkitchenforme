@@ -264,11 +264,52 @@
                         </div>
                         <p class="text-sm text-amber-600" id="ratingStatus">Tap a star to rate</p>
                     </div>
+
+                    <!-- Report Section (UGC moderation) -->
+                    <div class="mt-4 text-center">
+                        <button onclick="reportRecipe('${recipe.id}')"
+                            class="text-sm text-slate-400 hover:text-red-600 transition-colors">
+                            ⚠️ Report this recipe
+                        </button>
+                        <p class="text-xs text-slate-400 mt-1 hidden" id="reportStatus"></p>
+                    </div>
                 </div>
             `;
-            
+
             document.getElementById('recipeModal').classList.remove('hidden');
             document.body.style.overflow = 'hidden';
+        }
+
+        // Report a recipe as objectionable (writes to content_reports for admin review)
+        async function reportRecipe(recipeId) {
+            const recipe = (filteredRecipes || []).find(r => r.id === recipeId) || {};
+            const recipeTitle = recipe.title || '';
+            const reason = window.prompt('Report this recipe. Briefly describe the problem (e.g. inappropriate, spam, unsafe):');
+            if (reason == null || !reason.trim()) return;
+            const statusEl = document.getElementById('reportStatus');
+            if (statusEl) { statusEl.classList.remove('hidden'); statusEl.textContent = 'Submitting report…'; }
+            try {
+                let odingId = localStorage.getItem('smartkitchen_user_id');
+                if (!odingId) {
+                    odingId = 'anon_' + Math.random().toString(36).substring(2, 15);
+                    localStorage.setItem('smartkitchen_user_id', odingId);
+                }
+                const db = firebase.firestore();
+                await db.collection('content_reports').add({
+                    type: 'community_recipe',
+                    recipeId: recipeId,
+                    recipeTitle: recipeTitle || '',
+                    reason: reason.trim(),
+                    reporterId: odingId,
+                    source: 'website',
+                    status: 'pending',
+                    createdAt: Date.now()
+                });
+                if (statusEl) statusEl.textContent = '✓ Thanks — this recipe has been reported for review.';
+            } catch (e) {
+                if (statusEl) statusEl.textContent = '❌ Could not submit report. Please try again.';
+                console.error('[report] failed:', e);
+            }
         }
 
         // Close modal
